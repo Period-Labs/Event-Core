@@ -30,13 +30,13 @@ Work order [WO-20261219-001 r1](https://github.com/Period-Labs/Event-Core/issues
 1. Specification, IO contract, schema and vectors — proposed.
 2. PHP reference implementation, ports, fakes — implemented.
 3. Implementer verification ([test plan](event-core-test-plan.md)) — evidence in the pull request.
-4. Independent evaluation at an exact commit — **waiting; evaluator not assigned**.
+4. Independent evaluation at an exact commit — **waiting**; evaluator B [accepted the task](https://github.com/Period-Labs/Event-Core/issues/1#issuecomment-7858031353).
 5. Owner decision on the proposals and on merging — **waiting**.
 
 ## Dependencies
 
 - Calendar Core `v0.1.0` and PDM, both read-only.
-- Assignment of an evaluator, and Owner GO.
+- Report of the independent evaluator, and Owner GO.
 
 ## Completion
 
