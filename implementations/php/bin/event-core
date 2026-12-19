@@ -1,0 +1,23 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// Process transport: one request envelope on stdin, one canonical response envelope on stdout.
+// Exit status: 0 ok, 1 contract error (response still written), 2 malformed JSON.
+// Only stateless operations are exposed; submission needs an application that owns authentication.
+
+use Period\EventCore\Adapter\CalendarCore\TimeProjection;
+use Period\EventCore\Io\CanonicalJson;
+use Period\EventCore\Io\CoreOperations;
+use Period\EventCore\Io\Dispatcher;
+
+require dirname(__DIR__) . '/autoload.php';
+
+$request = json_decode((string) stream_get_contents(STDIN));
+if (json_last_error() !== JSON_ERROR_NONE) {
+    fwrite(STDERR, "Malformed JSON\n");
+    exit(2);
+}
+$response = (new Dispatcher(CoreOperations::handlers() + TimeProjection::handlers()))->handle($request);
+echo CanonicalJson::encode($response), "\n";
+exit($response['ok'] ? 0 : 1);

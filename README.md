@@ -15,27 +15,34 @@ Event Core は、予定管理に限らず、実際に発生した出来事、予
 
 ```mermaid
 flowchart TD
-    CAL[Calendar Core] --> EVT[Event Core]
-    TL[Timeline / Journal] --> EVT
+    TL[Timeline / Journal] --> EVT[Event Core]
     APP[Booking / Other Applications] --> EVT
+    APP --> CAL[Calendar Core]
     EVT --> PORT[Ports / Domain Interfaces]
     IA[Identity / Auth Adapter] -. implements .-> PORT
     ST[Storage Adapter] -. implements .-> PORT
+    TP[Calendar Core Projection Adapter] --> EVT
+    CAL -. 将来の利用方向 .-> EVT
 ```
 
-矢印は設計上の依存方向を表します。Adapter は Core 側の契約を実装し、Core は具体的な Adapter に依存しません。
+矢印は設計上の依存方向を表します。Adapter は Core 側の契約を実装し、Core は具体的な Adapter に依存しません。現在、Event Core と Calendar Core は互いに依存せず、Application が組み合わせます。
 
 ## ドキュメント
 
-- [設計原則と責務境界](docs/architecture.md)
-- [Event Object の概念モデル](docs/event-object.md)
-- [初期設計判断と未確定事項](docs/design-decisions.md)
+正本は英語。日本語訳は `translations/ja-JP/` にある(仕様と判断記録のみ)。
+
+- [仕様](docs/event-core-spec.md)([日本語訳](translations/ja-JP/event-core-spec.md))
+- [IO 契約案 `event-core-io/0.1`](docs/event-core-io-contract-spec.md)、[JSON Schema](schemas/event-core-io-0.1.schema.json)、[適合テストデータ](conformance)
+- [Calendar Core との対応](docs/event-core-calendar-core-mapping-spec.md)
+- [設計判断と未決事項](docs/2026-12-19-event-core-mvp-decision.md)([日本語訳](translations/ja-JP/2026-12-19-event-core-mvp-decision.md))
+- [検証計画](docs/event-core-test-plan.md)、[MVP 計画](docs/event-core-mvp-plan.md)
+- [PHP 参照実装](implementations/php/README.md)
 
 ## 現在の状態
 
-初期設計段階（Draft）。本 Repository は実装の完成、API の安定性、外部システムとの互換性を保証するものではありません。
+MVP の提案段階(Draft)。仕様・契約名・版はいずれも未承認で、API の安定性や互換性を保証しない。パッケージは配布していない。
 
-Repository の独立は独立したマイクロサービスの稼働を必須とするものではなく、配布形態や実装言語は今後の設計判断に委ねます。
+Repository の独立は、独立したマイクロサービスの稼働を必須とするものではない。
 
 ## 指令受付・実行ルール
 

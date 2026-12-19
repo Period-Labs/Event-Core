@@ -1,41 +1,11 @@
-# Design Decisions / Open Questions
+# Design Decisions(移行済み)
 
-Status: Draft
+この文書の内容は PDM 型付きの正本へ統合した。重複する authority を残さないため、ここには移行先だけを記す。初期の原文は [baseline 4a5308a](https://github.com/Period-Labs/Event-Core/blob/4a5308ad4c6f675f156a268ac5893e143dfb6b6a/docs/design-decisions.md) にある。
 
-## 初期方針
+| 旧節 | 移行先 |
+| --- | --- |
+| 初期方針 EC-001〜EC-008 | [Decision record](2026-12-19-event-core-mvp-decision.md): Policies carried over unchanged(ID・状態とも変更なし) |
+| 未確定事項 1〜10 | [Decision record](2026-12-19-event-core-mvp-decision.md): Open questions(括弧内が旧番号) |
+| 次の設計ステップ | [MVP plan](event-core-mvp-plan.md) |
 
-| ID | 方針 | 状態 |
-| --- | --- | --- |
-| EC-001 | Event Core は Calendar Core から独立した Repository とする | 採用 |
-| EC-002 | Event Object は予定のみに限定せず、出来事・行為・変化・予定を扱う | 採用 |
-| EC-003 | 記録する行為も別の Event として表現可能にする | 採用 |
-| EC-004 | Calendar Core は Event Core を利用する。逆方向の依存を設けない | 初期方針 |
-| EC-005 | 認証・外部連携・永続化の具体実装を Adapter に分離する | 初期方針 |
-| EC-006 | ドメイン Event と技術的な配送 Event の契約を分離する | 初期方針 |
-| EC-007 | 発生時刻と記録時刻を区別する | 初期方針 |
-| EC-008 | 独立 Repository と独立デプロイを別々に判断する | 初期方針 |
-
-「採用」は会話で明示された方向性を表す暫定的な整理であり、正式仕様の凍結や承認済みリリースを意味しません。
-
-## 未確定事項
-
-1. Event の識別体系と名前空間（他 Object への参照を含む）。
-2. Event Type と拡張属性の型・バージョニング・検証規則。
-3. 時間の表現（精度、未知・推定、期間、タイムゾーン、暦法）。
-4. 予定と実際の発生の識別・関係・lifecycle、繰り返しの責務境界。
-5. Event と Record の保存モデル、来歴、訂正・撤回・承認、履歴保護。
-6. Relation Type の方向・意味・制約と循環の許容範囲。
-7. Actor / Subject の参照契約、Identity Adapter と認可境界、データ分離・可視性。
-8. Core としての配布形態、実装言語、永続化契約、必要な場合の API。
-9. 外部カレンダー形式等との相互運用と情報損失の扱い。
-10. テスト、バージョン管理、互換性、ライセンスと貢献ポリシー。
-
-## 次の設計ステップ（提案）
-
-1. 基本用語と概念境界をレビューし、正式なドメイン契約を定義する。
-2. Event Object・Temporal・Relation・Identity Reference の最小モデルを定義する。
-3. Calendar・活動履歴・記録訂正の具体例で同一モデルが成立するか確認する。
-4. Identity / Storage Adapter のポートと認可境界を設計する。
-5. 言語やストレージ方式を選定し、テスト可能な最小実装へ進む。
-
-現段階ではコード・API・DB スキーマ・ライセンスを確定していません。
+日本語訳: [判断記録](../translations/ja-JP/2026-12-19-event-core-mvp-decision.md)

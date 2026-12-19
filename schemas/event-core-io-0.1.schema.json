@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:period-labs:event-core-io:0.1:proposal",
+  "title": "event-core-io/0.1 (proposal)",
+  "description": "Structural schema. Cross-field order, calendar validity of dates, recorded_at comparisons and reference rules are defined in docs/event-core-io-contract-spec.md and covered by the conformance vectors.",
+  "oneOf": [{"$ref": "#/$defs/event"}, {"$ref": "#/$defs/record"}],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$"},
+    "name": {"type": "string", "maxLength": 128, "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"},
+    "namespace": {"type": "string", "maxLength": 128, "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$"},
+    "opaque": {"type": "string", "pattern": "^[!-~]{1,255}$"},
+    "revision": {"type": "integer", "minimum": 1, "maximum": 1000000},
+    "instant": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"},
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "local": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?$"},
+    "zone": {"type": "string", "maxLength": 128, "pattern": "^(UTC|(Africa|America|Antarctica|Arctic|Asia|Atlantic|Australia|Europe|Indian|Pacific)(/[A-Za-z0-9_+-]+)+)$"},
+    "time": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["kind"],
+         "properties": {"kind": {"const": "unknown"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "at"],
+         "properties": {"kind": {"const": "instant"}, "at": {"$ref": "#/$defs/instant"}, "approximate": {"type": "boolean"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "start", "end"],
+         "properties": {"kind": {"const": "interval"}, "start": {"$ref": "#/$defs/instant"}, "end": {"$ref": "#/$defs/instant"}, "approximate": {"type": "boolean"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "start", "end_state"],
+         "properties": {"kind": {"const": "open_interval"}, "start": {"$ref": "#/$defs/instant"}, "end_state": {"enum": ["ongoing", "unknown"]}, "approximate": {"type": "boolean"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "date"],
+         "properties": {"kind": {"const": "date"}, "date": {"$ref": "#/$defs/date"}, "approximate": {"type": "boolean"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "start", "end"],
+         "properties": {"kind": {"const": "date_range"}, "start": {"$ref": "#/$defs/date"}, "end": {"$ref": "#/$defs/date"}, "approximate": {"type": "boolean"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "local"],
+         "properties": {"kind": {"const": "local"}, "local": {"$ref": "#/$defs/local"}, "zone": {"$ref": "#/$defs/zone"}, "approximate": {"type": "boolean"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "start", "end"],
+         "properties": {"kind": {"const": "local_interval"}, "start": {"$ref": "#/$defs/local"}, "end": {"$ref": "#/$defs/local"}, "zone": {"$ref": "#/$defs/zone"}, "approximate": {"type": "boolean"}}}
+      ]
+    },
+    "actorRef": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["kind", "issuer", "subject"],
+         "properties": {"kind": {"enum": ["person", "organization", "system"]}, "issuer": {"$ref": "#/$defs/opaque"}, "subject": {"$ref": "#/$defs/opaque"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind"],
+         "properties": {"kind": {"enum": ["unknown", "anonymous"]}}}
+      ]
+    },
+    "identifiedActorRef": {"allOf": [{"$ref": "#/$defs/actorRef"}, {"type": "object", "required": ["issuer"]}]},
+    "objectRef": {"type": "object", "additionalProperties": false, "required": ["kind", "namespace", "type", "id"],
+      "properties": {"kind": {"const": "object"}, "namespace": {"$ref": "#/$defs/namespace"}, "type": {"$ref": "#/$defs/name"}, "id": {"$ref": "#/$defs/opaque"}}},
+    "eventRef": {"type": "object", "additionalProperties": false, "required": ["kind", "id"],
+      "properties": {"kind": {"const": "event"}, "id": {"$ref": "#/$defs/id"}}},
+    "recordRef": {"type": "object", "additionalProperties": false, "required": ["kind", "id", "revision"],
+      "properties": {"kind": {"const": "record"}, "id": {"$ref": "#/$defs/id"}, "revision": {"$ref": "#/$defs/revision"}}},
+    "reference": {"oneOf": [{"$ref": "#/$defs/actorRef"}, {"$ref": "#/$defs/objectRef"}, {"$ref": "#/$defs/eventRef"}, {"$ref": "#/$defs/recordRef"}]},
+    "attributes": {"type": "object", "maxProperties": 100,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"oneOf": [
+        {"type": "string", "maxLength": 4096},
+        {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991},
+        {"type": "boolean"}]}},
+    "recording": {"type": "object", "additionalProperties": false, "required": ["recorded_at", "recorded_by"],
+      "properties": {"recorded_at": {"$ref": "#/$defs/instant"}, "recorded_by": {"$ref": "#/$defs/identifiedActorRef"}}},
+    "participant": {"type": "object", "additionalProperties": false, "required": ["role", "ref"],
+      "properties": {"role": {"$ref": "#/$defs/name"}, "ref": {"oneOf": [{"$ref": "#/$defs/actorRef"}, {"$ref": "#/$defs/objectRef"}]}}},
+    "relation": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["type", "target"],
+         "properties": {"type": {"enum": ["records", "realizes"]}, "target": {"$ref": "#/$defs/eventRef"}}},
+        {"type": "object", "additionalProperties": false, "required": ["type", "target"],
+         "properties": {"type": {"enum": ["corrects", "approves"]}, "target": {"oneOf": [{"$ref": "#/$defs/eventRef"}, {"$ref": "#/$defs/recordRef"}]}}},
+        {"type": "object", "additionalProperties": false, "required": ["type", "target"],
+         "properties": {"type": {"const": "relates_to"}, "target": {"oneOf": [{"$ref": "#/$defs/eventRef"}, {"$ref": "#/$defs/recordRef"}, {"$ref": "#/$defs/objectRef"}]}, "label": {"$ref": "#/$defs/name"}}}
+      ]
+    },
+    "provenance": {"type": "object", "additionalProperties": false, "required": ["basis"],
+      "properties": {"basis": {"enum": ["observed", "reported", "derived", "imported"]},
+        "sources": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/reference"}}},
+      "if": {"properties": {"basis": {"const": "derived"}}},
+      "then": {"required": ["sources"], "properties": {"sources": {"minItems": 1}}}},
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "nature", "time", "recording"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/name"},
+        "nature": {"enum": ["actual", "planned"]},
+        "time": {"type": "object", "additionalProperties": false,
+          "properties": {"occurrence": {"$ref": "#/$defs/time"}, "observed": {"$ref": "#/$defs/time"}, "scheduled": {"$ref": "#/$defs/time"}}},
+        "actor": {"$ref": "#/$defs/actorRef"},
+        "subject": {"$ref": "#/$defs/reference"},
+        "participants": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/participant"}},
+        "relations": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/relation"}},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "attributes": {"$ref": "#/$defs/attributes"},
+        "recording": {"$ref": "#/$defs/recording"}
+      },
+      "if": {"properties": {"nature": {"const": "planned"}}},
+      "then": {"properties": {
+        "time": {"required": ["scheduled"], "properties": {"occurrence": false, "observed": false,
+          "scheduled": {"not": {"properties": {"end_state": {"const": "ongoing"}}, "required": ["end_state"]}}}},
+        "relations": {"items": {"properties": {"type": {"const": "relates_to"}}}}}},
+      "else": {"properties": {"time": {"required": ["occurrence"], "properties": {"scheduled": false}}}}
+    },
+    "record": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "revision", "describes", "statement", "recording"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "revision": {"$ref": "#/$defs/revision"},
+        "describes": {"$ref": "#/$defs/eventRef"},
+        "produced_by": {"$ref": "#/$defs/eventRef"},
+        "statement": {"type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {"time": {"$ref": "#/$defs/time"}, "attributes": {"allOf": [{"$ref": "#/$defs/attributes"}, {"minProperties": 1}]}}},
+        "recording": {"$ref": "#/$defs/recording"}
+      },
+      "if": {"properties": {"revision": {"const": 1}}},
+      "else": {"required": ["produced_by"]}
+    }
+  }
+}
